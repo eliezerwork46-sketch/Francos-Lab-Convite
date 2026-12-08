@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encerramento das Atividades · Franco's Group 2026</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Three.js Import Map (v0.160.0 via jsDelivr) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-dark: #030812;
+      --bg-dark-card: rgba(7, 16, 32, 0.72);
+      --accent-cyan: #00A8E8;
+      --accent-cyan-bright: #38BDF8;
+      --accent-gold: #D4AF37;
+      --text-light: #F8FAFC;
+      --text-muted: #94A3B8;
+
+      --bg-light: #F6F8FB;
+      --bg-light-card: rgba(255, 255, 255, 0.94);
+      --text-dark: #0A0F1D;
+      --border-light: rgba(10, 15, 29, 0.1);
+      --border-dark: rgba(0, 168, 232, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* overflow-x: clip preserves position: sticky across all browsers */
+    html, body {
+      overflow-x: clip;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       HUD OVERLAYS (TELEMETRY STYLE)
+    ===================================================================== */
+    .hud-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hud-element {
+      position: absolute;
+      pointer-events: auto;
+      background: rgba(3, 8, 18, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 14px;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+    }
+
+    body.hud-light .hud-element {
+      background: rgba(255, 255, 255, 0.84);
+      color: #1E293B;
+      border-color: rgba(0, 119, 168, 0.28);
+    }
+
+    .hud-top-left { top: 20px; left: 20px; }
+    .hud-top-right { top: 20px; right: 20px; }
+    .hud-bottom-left { bottom: 20px; left: 20px; }
+    .hud-bottom-right { bottom: 20px; right: 20px; }
+
+    @media (max-width: 640px) {
+      .hud-element {
+        padding: 6px 10px;
+        font-size: 9.5px;
+      }
+      .hud-top-left { top: 12px; left: 12px; }
+      .hud-top-right { top: 12px; right: 12px; }
+      .hud-bottom-left { bottom: 12px; left: 12px; }
+      .hud-bottom-right { display: none; }
+    }
+
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cyan);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .sound-btn {
+      cursor: pointer;
+      user-select: none;
+    }
+    .sound-btn:hover {
+      color: var(--accent-cyan-bright);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Progress Bar along top edge */
+    .scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), #BAE6FD);
+      box-shadow: 0 0 12px var(--accent-cyan);
+      z-index: 220;
+      pointer-events: none;
+    }
+
+    /* Navigation Dots */
+    .nav-dots {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 210;
+    }
+
+    @media (max-width: 640px) {
+      .nav-dots { right: 10px; gap: 11px; }
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--accent-cyan);
+      transform: scale(1.6);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    body.hud-light .dot {
+      background: rgba(10, 15, 29, 0.24);
+    }
+    body.hud-light .dot.active {
+      background: #0077A8;
+      box-shadow: 0 0 12px rgba(0, 119, 168, 0.55);
+    }
+
+    /* =====================================================================
+       AMBIENT 2D PARTICLES CANVAS
+    ===================================================================== */
+    #particles-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    body.hud-light #particles-bg {
+      opacity: 0.1;
+    }
+
+    /* =====================================================================
+       PINNED NON-LINEAR TRACKS & STICKY VIEWPORTS
+    ===================================================================== */
+    .track {
+      position: relative;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .sticky-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+    }
+
+    /* Scroll runway per non-linear stage */
+    #track-0 { height: 210vh; } /* Portal Dive-Through */
+    #track-1 { height: 210vh; } /* 3D Perspective Unfold + Spotlight */
+    #track-2 { height: 310vh; } /* Octávio Logarithmic 1px -> Full Approach */
+    #track-3 { height: 300vh; } /* Horizontal Lateral Timeline Track */
+    #track-4 { height: 240vh; } /* White Hole Circular Portal Expansion */
+    #track-5 { height: 140vh; } /* Holographic Pass Finale */
+
+    /* =====================================================================
+       STAGE 0: HERO — 3D MEDALLION (15% SMALLER) + Z-AXIS PORTAL DIVE
+    ===================================================================== */
+    #stage-0 {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(0, 168, 232, 0.14) 0%, rgba(2, 27, 51, 0.42) 42%, rgba(3, 8, 18, 1) 82%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    #hero-3d-bg {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(6px) saturate(1.18);
+      opacity: 0.85;
+      will-change: transform, opacity, filter;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(3, 8, 18, 0.15) 0%,
+        rgba(3, 8, 18, 0.56) 58%,
+        rgba(3, 8, 18, 0.94) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 780px;
+      padding: 0 24px;
+      will-change: transform, opacity, filter;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(3, 8, 18, 0.58);
+      border: 1px solid rgba(0, 168, 232, 0.35);
+      backdrop-filter: blur(12px);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-cyan-bright);
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.4rem);
+      font-weight: 700;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 25%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-meta {
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      color: #CBD5E1;
+      margin-bottom: 28px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .countdown-grid {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 38px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .countdown-box {
+      min-width: 72px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(3, 8, 18, 0.65);
+      border: 1px solid rgba(0, 168, 232, 0.28);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .countdown-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .countdown-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--accent-cyan-bright);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .scroll-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent-cyan-bright);
+      cursor: pointer;
+    }
+
+    .mouse-wheel {
+      width: 24px;
+      height: 40px;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .mouse-wheel::before {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 8px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 8px;
+      animation: scrollWheel 1.5s infinite;
+    }
+
+    @keyframes scrollWheel {
+      0% { top: 8px; opacity: 1; }
+      100% { top: 22px; opacity: 0; }
+    }
+
+    /* =====================================================================
+       SHARED UI COMPONENTS
+    ===================================================================== */
+    .card {
+      background: var(--bg-dark-card);
+      border: 1px solid var(--border-dark);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 36px;
+      max-width: 700px;
+      width: calc(100% - 36px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 24px; }
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--accent-cyan-bright);
+      border: 1px solid var(--border-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.85rem, 4vw, 2.85rem);
+      margin-bottom: 18px;
+      color: #FFF;
+      line-height: 1.15;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-cyan);
+      color: #030812;
+    }
+    .btn-primary:hover {
+      background: #38BDF8;
+      box-shadow: 0 0 22px rgba(0, 168, 232, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-dark);
+      color: var(--text-light);
+    }
+    .btn-secondary:hover {
+      background: rgba(0, 168, 232, 0.14);
+      border-color: var(--accent-cyan);
+    }
+
+    /* =====================================================================
+       STAGE 1: THE OBSERVER — 3D PERSPECTIVE UNFOLD + CURSOR SPOTLIGHT
+    ===================================================================== */
+    #stage-1 {
+      background: #030812;
+    }
+
+    .observer-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 420px at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 168, 232, 0.22),
+        rgba(0, 168, 232, 0.04) 45%,
+        transparent 75%
+      );
+      z-index: 0;
+    }
+
+    .observer-grid-floor {
+      position: absolute;
+      width: 140vw;
+      height: 100vh;
+      bottom: -35vh;
+      background-image:
+        linear-gradient(rgba(0, 168, 232, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 168, 232, 0.12) 1px, transparent 1px);
+      background-size: 52px 52px;
+      transform: rotateX(72deg);
+      mask-image: radial-gradient(ellipse at 50% 45%, black 10%, transparent 65%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 10%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .location-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .venue-info {
+      border-left: 3px solid var(--accent-cyan);
+      padding-left: 16px;
+    }
+
+    .venue-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #FFF;
+    }
+
+    .venue-address {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .action-buttons .btn {
+      width: 100%;
+      padding: 14px 20px;
+    }
+
+    /* =====================================================================
+       STAGE 2: PROF. OCTÁVIO — LOGARITHMIC APPROACH FROM 1PX +
+       GROUNDED HORIZONTAL CHAIR ROTATION (+33.5 DEG) & STUDIO FLOOR PLANE
+    ===================================================================== */
+    #stage-2 {
+      background: #060D1A;
+    }
+
+    /* Studio wall + floor split with luminous architectural contrast */
+    .octavio-studio-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        /* Soft overhead studio spotlight illuminating Octávio & chair */
+        radial-gradient(ellipse 58% 64% at 36% 48%, rgba(238, 244, 252, 0.96) 0%, rgba(182, 202, 224, 0.82) 32%, rgba(78, 102, 134, 0.88) 62%, rgba(16, 28, 48, 0.98) 100%);
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    /* Subtle architectural studio floor band that descends with Z-axis approach */
+    .octavio-ground-plane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -14vh;
+      height: 44vh;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(38, 56, 82, 0.42) 0%,
+        rgba(18, 30, 50, 0.72) 28%,
+        rgba(7, 14, 26, 0.94) 100%
+      );
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 18px 40px rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    /* Perspective studio floor grid rushing beneath as camera approaches */
+    .octavio-floor {
+      position: absolute;
+      bottom: -18vh;
+      left: -25vw;
+      width: 150vw;
+      height: 62vh;
+      z-index: 2;
+      background-image:
+        linear-gradient(rgba(226, 240, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 240, 255, 0.16) 1px, transparent 1px);
+      background-size: 60px 60px;
+      transform: rotateX(78deg);
+      transform-origin: center top;
+      mask-image: radial-gradient(ellipse at 45% 20%, black 18%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at 45% 20%, black 18%, transparent 72%);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Background editorial watermark typography (creates parallax + bokeh) */
+    .octavio-depth-type {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 12vh;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+    }
+
+    .octavio-depth-type span {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(4.2rem, 13vw, 11.2rem);
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      color: rgba(12, 26, 48, 0.13);
+      white-space: nowrap;
+    }
+
+    /* Main Stage Grid for Octávio + Floating Dossier */
+    .octavio-stage-inner {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 1240px;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: center;
+      padding: 40px 44px;
+      gap: 24px;
+    }
+
+    /* Subject Container optically centered for true radial Z-axis approach */
+    .octavio-subject-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 82vh;
+      padding-bottom: 0;
+      pointer-events: none;
+    }
+
+    /*
+      Unified camera-approach rig:
+      - Scales logarithmically from 1px (onePxScale) to full size
+      - transform-origin at 50% 44% (chest/eye vanishing point) expands the head upward
+        and the chair/legs downward simultaneously for true Z-axis approach physics.
+    */
+    .octavio-rig {
+      position: relative;
+      height: 68vh;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 44%;
+      will-change: transform, opacity;
+    }
+
+    /*
+      Physical leveling of octavio.png in CSS (image itself untouched):
+      The original photograph had a -33.25deg Dutch camera tilt.
+      Rotating +33.5deg clockwise aligns both the planted shoe and the chair's
+      front leg horizontally on the exact same ground plane (zero floating illusion).
+    */
+    .octavio-cutout {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      transform: rotate(33.5deg) translate(2%, 4%);
+      transform-origin: 50% 50%;
+    }
+
+    /* Floating Lecture Dossier Card */
+    .octavio-dossier {
+      position: relative;
+      z-index: 5;
+      background: rgba(7, 16, 32, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 34px;
+      box-shadow: 0 28px 65px rgba(3, 8, 18, 0.46);
+      will-change: transform, opacity;
+    }
+
+    .camera-telemetry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--accent-cyan-bright);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .lecture-time {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-cyan-bright);
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .lecture-topic {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 700;
+      color: #FFF;
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+
+    .lecture-speaker {
+      font-size: 15px;
+      font-weight: 600;
+      color: #E2E8F0;
+      margin-bottom: 12px;
+    }
+
+    .lecture-desc {
+      color: #CBD5E1;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 900px) {
+      .octavio-stage-inner {
+        grid-template-columns: 1fr;
+        padding: 58px 18px 20px;
+        align-content: center;
+        gap: 14px;
+      }
+      .octavio-subject-wrap {
+        height: 38vh;
+        padding-bottom: 0;
+      }
+      .octavio-rig {
+        height: 35vh;
+      }
+      .octavio-ground-plane {
+        bottom: -14vh;
+        height: 60vh;
+      }
+      .octavio-dossier {
+        padding: 20px 22px;
+      }
+      .octavio-studio-bg {
+        background:
+          radial-gradient(ellipse 75% 55% at 50% 30%, rgba(238, 244, 252, 0.96) 0%, rgba(182, 202, 224, 0.82) 34%, rgba(78, 102, 134, 0.88) 64%, rgba(16, 28, 48, 0.98) 100%);
+      }
+    }
+
+    /* =====================================================================
+       STAGE 3: HORIZONTAL NON-LINEAR TIMELINE RAIL
+    ===================================================================== */
+    #stage-3 {
+      background: radial-gradient(circle at 50% 50%, #08182F 0%, #030812 75%);
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .timeline-header {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto 30px;
+      padding: 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .timeline-progress-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--accent-cyan-bright);
+    }
+
+    .timeline-viewport {
+      width: 100%;
+      overflow: visible;
+      position: relative;
+      padding: 24px 0 32px;
+    }
+
+    .timeline-rail-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    .timeline-rail-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), #BAE6FD);
+      box-shadow: 0 0 14px var(--accent-cyan);
+    }
+
+    .horizontal-track {
+      display: flex;
+      gap: 28px;
+      padding: 0 10vw;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .h-card {
+      width: clamp(290px, 34vw, 390px);
+      min-height: 270px;
+      background: rgba(8, 20, 38, 0.72);
+      border: 1px solid rgba(0, 168, 232, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .h-card.focused {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(0, 168, 232, 0.11);
+    }
+
+    .h-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+
+    .h-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent-cyan-bright);
+      margin: 12px 0 10px;
+    }
+
+    .h-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #FFF;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .h-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* =====================================================================
+       STAGE 4: "WHITE HOLE" RADIAL PORTAL INVERSION (TRAJE & DIRETRIZES)
+    ===================================================================== */
+    #stage-4 {
+      background: #030812;
+    }
+
+    .white-hole-portal {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #EEF4FA 65%, #E2ECF5 100%);
+      clip-path: circle(0% at 50% 50%);
+      -webkit-clip-path: circle(0% at 50% 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 20px;
+      z-index: 3;
+      will-change: clip-path;
+    }
+
+    .white-hole-pretext {
+      position: absolute;
+      z-index: 1;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 0 24px;
+      will-change: opacity, transform;
+    }
+
+    .white-hole-pretext span {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: var(--accent-cyan-bright);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .white-hole-card {
+      background: var(--bg-light-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-dark);
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 760px;
+      width: 100%;
+      box-shadow: 0 24px 65px rgba(10, 15, 29, 0.10);
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 640px) {
+      .white-hole-card {
+        padding: 22px;
+        max-height: 82vh;
+        overflow-y: auto;
+      }
+    }
+
+    .dress-code-box {
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      background: #EEF2F7;
+      border-radius: 12px;
+      border: 1px solid rgba(10, 15, 29, 0.08);
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .rules-grid { grid-template-columns: 1fr; }
+    }
+
+    .rule-box {
+      border: 1px solid rgba(0, 119, 168, 0.18);
+      background: rgba(0, 168, 232, 0.03);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #0077A8;
+      margin-bottom: 4px;
+    }
+
+    .rule-text {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       STAGE 5: HOLOGRAPHIC CLOSING PASS (3D INTERACTIVE TILT)
+    ===================================================================== */
+    #stage-5 {
+      background: radial-gradient(circle at 50% 45%, #091B34 0%, #030812 75%);
+    }
+
+    .holo-pass {
+      position: relative;
+      background: linear-gradient(145deg, rgba(10, 24, 46, 0.88), rgba(4, 10, 22, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 40px 36px;
+      max-width: 520px;
+      width: calc(100% - 36px);
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      overflow: hidden;
+    }
+
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 280px at var(--px, 50%) var(--py, 50%),
+        rgba(56, 189, 248, 0.18),
+        transparent 70%
+      );
+    }
+
+    .closing-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      display: block;
+      box-shadow: 0 0 30px rgba(0, 168, 232, 0.28);
+      transform: translateZ(24px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Scroll Progress Bar -->
+  <div class="scroll-progress-bar" id="scrollProgress"></div>
+
+  <!-- Ambient 2D Particles -->
+  <canvas id="particles-bg"></canvas>
+
+  <!-- HUD Telemetry Overlay -->
+  <div class="hud-overlay">
+    <div class="hud-element hud-top-left">
+      <div class="hud-dot"></div>
+      <span id="hudStageLabel">00 · PORTAL · FRANCO'S LAB</span>
+    </div>
+    <div class="hud-element hud-top-right">
+      <span>CAMPO GRANDE / MS</span>
+    </div>
+    <div class="hud-element hud-bottom-left sound-btn" id="audioToggle">
+      <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
+      <span id="audioLabel">SOM: OFF</span>
+    </div>
+    <div class="hud-element hud-bottom-right">
+      <span id="hudTelemetry">Z-DEPTH: 0.0% · 16.12.2026</span>
+    </div>
+  </div>
+
+  <!-- Navigation Dots -->
+  <div class="nav-dots" id="navDots">
+    <div class="dot active" data-track="0" title="00 · Portal"></div>
+    <div class="dot" data-track="1" title="01 · Localização"></div>
+    <div class="dot" data-track="2" title="02 · Palestra"></div>
+    <div class="dot" data-track="3" title="03 · Cronograma"></div>
+    <div class="dot" data-track="4" title="04 · Traje & Regras"></div>
+    <div class="dot" data-track="5" title="05 · Passe Digital"></div>
+  </div>
+
+  <!-- =======================================================================
+       TRACK 0: HERO PORTAL (MEDALLION 15% SMALLER + Z-AXIS DIVE-THROUGH)
+  ======================================================================= -->
+  <section class="track" id="track-0">
+    <div class="sticky-stage" id="stage-0">
+      <div id="hero-3d-bg" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-content" id="heroContent">
+        <span class="hero-badge">
+          <i class="fa-solid fa-flask"></i> Encerramento das Atividades
+        </span>
+        <h1 class="hero-title">Franco's Group<br>2026</h1>
+        <p class="hero-meta">Quarta-feira, 16 de Dezembro · 17h às 23h · Campo Grande, MS</p>
+
+        <div class="countdown-grid">
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-days">--</div>
+            <div class="countdown-label">Dias</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-hours">--</div>
+            <div class="countdown-label">Horas</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-mins">--</div>
+            <div class="countdown-label">Min</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-secs">--</div>
+            <div class="countdown-label">Seg</div>
+          </div>
+        </div>
+
+        <div class="scroll-indicator" onclick="jumpToTrack(1)">
+          <span>ATRAVESSAR O PORTAL</span>
+          <div class="mouse-wheel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TRACK 1: THE OBSERVER (3D PERSPECTIVE UNFOLD + CURSOR SPOTLIGHT)
+  ======================================================================= -->
+  <section class="track" id="track-1">
+    <div class="sticky-stage" id="stage-1">
+      <div class="observer-spotlight" id="observerSpotlight"></div>
+      <div class="observer-grid-floor"></div>
+
+      <div class="card" id="locationCard" style="position: relative; z-index: 2;">
+        <span class="tag">01 · COORDENADAS &amp; HORÁRIO</span>
+        <h2 class="section-title">O Ponto de Encontro</h2>
+
+        <div class="location-grid">
+          <div class="venue-info">
+            <div class="venue-name">Buffet Open Fest Versality</div>
+            <div class="venue-address">
+              Avenida Salgado Filho, 580 · Vila Bandeirante<br>
+              Campo Grande - MS, CEP 79005-300
+            </div>
+          </div>
+
+          <div class="venue-info" style="border-color: var(--accent-gold);">
+            <div class="venue-name">Quarta-feira · 16 de Dezembro de 2026</div>
+            <div class="venue-address">Das 17h00 às 23h00 · Check-in e entrega dos brindes das 17h às 18h</div>
+          </div>
+
+          <div class="action-buttons">
+            <a href="https://maps.google.com/?q=Buffet+Open+Fest+Versality+Avenida+Salgado+Filho+580+Vila+Bandeirante+Campo+Grande+MS" target="_blank" rel="noopener" class="btn btn-primary">
+              <i class="fa-solid fa-location-dot"></i> Abrir Localização no Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TRACK 2: PROF. OCTÁVIO — LOGARITHMIC 1PX APPROACH + GROUNDED LEVELING
+  ======================================================================= -->
+  <section class="track" id="track-2">
+    <div class="sticky-stage" id="stage-2">
+      <!-- Brightened studio contrast backdrop + imaginary floor plane -->
+      <div class="octavio-studio-bg" id="octavioStudioBg"></div>
+      <div class="octavio-ground-plane" id="octavioGroundPlane"></div>
+      <div class="octavio-floor" id="octavioFloor"></div>
+
+      <!-- Depth watermark layer -->
+      <div class="octavio-depth-type" id="octavioDepthType">
+        <span>18H15</span>
+        <span>NOVAS REGRAS</span>
+      </div>
+
+      <div class="octavio-stage-inner">
+        <!-- Subject Rig: scales logarithmically from 1px radially along Z-axis -->
+        <div class="octavio-subject-wrap">
+          <div class="octavio-rig" id="octavioRig">
+            <img src="octavio.png" alt="Prof. Octávio Luiz Franco" class="octavio-cutout" id="octavioImg" />
+          </div>
+        </div>
+
+        <!-- Floating Dossier Panel -->
+        <div class="octavio-dossier" id="octavioDossier">
+          <div class="camera-telemetry">
+            <span>02 · PALESTRA MAGNA</span>
+            <span id="octavioDistReadout">DIST: 48.0m · LOG-APPROACH</span>
+          </div>
+          <div class="lecture-time"><i class="fa-regular fa-clock"></i> 18h15 — 18h55 · Duração: 40 min</div>
+          <h3 class="lecture-topic">Apresentação das Novas Regras para o Grupo</h3>
+          <div class="lecture-speaker">Prof. Octávio Luiz Franco</div>
+          <p class="lecture-desc" style="margin-bottom: 14px;">
+            Um momento estratégico para alinhar os rumos, a metodologia e as novas diretrizes científicas do Franco's Group para o próximo ciclo de pesquisas.
+          </p>
+          <p class="lecture-desc" style="font-style: italic; font-size: 13px; border-left: 2px solid var(--accent-cyan); padding-left: 12px; color: #E2E8F0;">
+            A apresentação inicia pontualmente às 18h15, logo após o encerramento do check-in e entrega dos brindes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TRACK 3: HORIZONTAL NON-LINEAR TIMELINE RAIL
+  ======================================================================= -->
+  <section class="track" id="track-3">
+    <div class="sticky-stage" id="stage-3">
+      <div class="timeline-header">
+        <div>
+          <span class="tag" style="margin-bottom: 10px;">03 · PROGRAMAÇÃO OFICIAL</span>
+          <h2 class="section-title" style="margin-bottom: 0;">Linha do Tempo</h2>
+        </div>
+        <div class="timeline-progress-meta" id="timelineReadout">DESLIZE LATERAL · 01 / 05</div>
+      </div>
+
+      <div class="timeline-viewport">
+        <div class="timeline-rail-bg"></div>
+        <div class="timeline-rail-fill" id="timelineRailFill"></div>
+
+        <div class="horizontal-track" id="horizontalTrack">
+          <article class="h-card focused">
+            <div>
+              <div class="h-step-num">ETAPA 01 / 05</div>
+              <div class="h-time">17h00 – 18h00</div>
+              <h3 class="h-title">Check-in &amp; Brindes</h3>
+              <p class="h-desc">Recepção dos membros do laboratório e retirada dos brindes exclusivos do Franco's Group 2026.</p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">60 MIN · RECEPÇÃO</div>
+          </article>
+
+          <article class="h-card">
+            <div>
+              <div class="h-step-num">ETAPA 02 / 05</div>
+              <div class="h-time">18h15 – 18h55</div>
+              <h3 class="h-title">Palestra Magna</h3>
+              <p class="h-desc">Prof. Octávio Luiz Franco apresenta as novas regras e diretrizes estratégicas para o grupo.</p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">40 MIN · PONTUAL</div>
+          </article>
+
+          <article class="h-card">
+            <div>
+              <div class="h-step-num">ETAPA 03 / 05</div>
+              <div class="h-time">19h00 – 19h30</div>
+              <h3 class="h-title">Premiação dos ICs</h3>
+              <p class="h-desc">Homenagem e reconhecimento aos destaques de Iniciação Científica do ano de 2026.</p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">30 MIN · DESTAQUES</div>
+          </article>
+
+          <article class="h-card">
+            <div>
+              <div class="h-step-num">ETAPA 04 / 05</div>
+              <div class="h-time">19h40</div>
+              <h3 class="h-title">Brinde Oficial</h3>
+              <p class="h-desc">Momento solene para celebrar as conquistas científicas e parcerias construídas ao longo do ano.</p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">SOLENIDADE · EQUIPE</div>
+          </article>
+
+          <article class="h-card">
+            <div>
+              <div class="h-step-num">ETAPA 05 / 05</div>
+              <div class="h-time">Após 19h40</div>
+              <h3 class="h-title">Fotos &amp; Confraternização</h3>
+              <p class="h-desc">Sessão de fotos oficiais do Franco's Group 2026 seguida de jantar e festa no salão até as 23h.</p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">CELEBRAÇÃO · 2026</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TRACK 4: "WHITE HOLE" RADIAL PORTAL INVERSION (TRAJE & DIRETRIZES)
+  ======================================================================= -->
+  <section class="track" id="track-4">
+    <div class="sticky-stage" id="stage-4">
+      <div class="white-hole-pretext" id="whiteHolePretext">
+        <span>04 · INVERSÃO DE HORIZONTE</span>
+        Onde a ciência encontra a celebração.
+      </div>
+
+      <div class="white-hole-portal" id="whiteHolePortal">
+        <div class="white-hole-card" id="whiteHoleCard">
+          <span class="tag" style="color: #0077A8; border-color: rgba(0, 119, 168, 0.32);">04 · DRESS CODE &amp; DIRETRIZES</span>
+          <h2 class="section-title" style="color: var(--text-dark);">Traje &amp; Informações</h2>
+
+          <div class="dress-code-box">
+            <div style="font-weight: 700; font-size: 16px; color: var(--text-dark);">
+              <i class="fa-solid fa-user-tie" style="color:#0077A8; margin-right: 6px;"></i> TRAJE: ESPORTE FINO
+            </div>
+            <p style="font-size: 13px; color: #475569; margin-top: 5px;">
+              Elegância contemporânea para a solenidade e confraternização. Blazers, camisas, vestidos e alfaiataria leve.
+            </p>
+          </div>
+
+          <div class="rules-grid">
+            <div class="rule-box">
+              <div class="rule-title">Pontualidade para os Brindes</div>
+              <div class="rule-text">O check-in e a entrega dos brindes acontecem das 17h às 18h. Chegue no horário para garantir o seu.</div>
+            </div>
+            <div class="rule-box">
+              <div class="rule-title">Presença Obrigatória</div>
+              <div class="rule-text">A presença de todos os alunos é obrigatória. Caso não possa comparecer, envie justificativa para ocfranco@gmail.com.</div>
+            </div>
+            <div class="rule-box">
+              <div class="rule-title">Foco na Palestra</div>
+              <div class="rule-text">A apresentação das novas regras inicia pontualmente às 18h15 (duração de 40 minutos).</div>
+            </div>
+            <div class="rule-box">
+              <div class="rule-title">Convite Exclusivo</div>
+              <div class="rule-text">Evento exclusivo para os membros do grupo. Não é permitido levar terceiros ou acompanhantes.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TRACK 5: HOLOGRAPHIC CLOSING PASS (3D TILT)
+  ======================================================================= -->
+  <section class="track" id="track-5">
+    <div class="sticky-stage" id="stage-5">
+      <div class="holo-pass" id="holoPass">
+        <div class="holo-sheen" id="holoSheen"></div>
+        <img src="logo.png" alt="Franco's Lab" class="closing-logo" onerror="this.style.display='none'" />
+        <span class="tag">05 · PASSE OFICIAL 2026</span>
+        <h2 class="section-title" style="margin-bottom: 10px;">Contamos com Você</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 28px;">
+          Franco's Group · Quarta-feira, 16 de Dezembro · 17h às 23h<br>
+          Buffet Open Fest Versality · Campo Grande, MS
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 340px; margin: 0 auto; position: relative; z-index: 2;">
+          <a href="convite.pdf" target="_blank" class="btn btn-primary" style="font-size: 14px; padding: 14px;">
+            <i class="fa-solid fa-file-pdf"></i> BAIXAR CONVITE EM PDF
+          </a>
+          <a href="https://maps.google.com/?q=Buffet+Open+Fest+Versality+Avenida+Salgado+Filho+580+Vila+Bandeirante+Campo+Grande+MS" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 14px; padding: 12px;">
+            <i class="fa-solid fa-map-location-dot"></i> ABRIR ROTA NO MAPS
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       THREE.JS 3D MEDALLION HERO BACKGROUND (15% SMALLER + SCROLL CAMERA DIVE)
+  ======================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const heroContainer = document.getElementById('hero-3d-bg');
+    const track0 = document.getElementById('track-0');
+
+    const COIN_RADIUS = 1.91;
+    const BASE_HALF_THICKNESS = 0.136;
+    const TEXTURE_SIZE = 1024;
+
+    const state = {
+      mouseX: 0,
+      mouseY: 0,
+      heroVisible: true,
+      baseCameraZ: 4.35
+    };
+
+    window.__heroPortalProgress = 0;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      heroContainer.clientWidth / Math.max(1, heroContainer.clientHeight),
+      0.1,
+      100
+    );
+
+    function updateCameraDistance() {
+      const aspect = heroContainer.clientWidth / Math.max(1, heroContainer.clientHeight);
+      state.baseCameraZ = aspect < 0.85 ? 5.75 : 4.35;
+      camera.position.set(0, 0.06, state.baseCameraZ);
+    }
+    updateCameraDistance();
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setSize(heroContainer.clientWidth, heroContainer.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    heroContainer.appendChild(renderer.domElement);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTexture;
+    pmremGenerator.dispose();
+
+    scene.add(new THREE.AmbientLight(0x88b4d8, 0.4));
+
+    const keyLight = new THREE.SpotLight(0xffffff, 26, 28, Math.PI / 4, 0.6, 1.5);
+    keyLight.position.set(4.5, 5.2, 5.5);
+    scene.add(keyLight);
+
+    const cyanRimLight = new THREE.PointLight(0x00c8ff, 16, 20, 1.5);
+    cyanRimLight.position.set(-4.2, -1.8, 3.2);
+    scene.add(cyanRimLight);
+
+    const backRimLight = new THREE.PointLight(0x38bdf8, 12, 18, 1.5);
+    backRimLight.position.set(2.5, 2.5, -4.5);
+    scene.add(backRimLight);
+
+    const cursorLight = new THREE.PointLight(0x00d8ff, 10, 14, 1.6);
+    cursorLight.position.set(0, 0, 3.6);
+    scene.add(cursorLight);
+
+    function createFallbackLogoCanvas() {
+      const c = document.createElement('canvas');
+      c.width = TEXTURE_SIZE;
+      c.height = TEXTURE_SIZE;
+      const ctx = c.getContext('2d');
+      const cx = TEXTURE_SIZE / 2;
+      const cy = TEXTURE_SIZE / 2;
+      const R = TEXTURE_SIZE * 0.485;
+
+      ctx.fillStyle = '#021b33';
+      ctx.fillRect(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 10, 0, Math.PI * 2);
+      ctx.strokeStyle = '#00a8e8';
+      ctx.lineWidth = 16;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.74, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 88px Plus Jakarta Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText("FRANCO'S", cx, cy - 34);
+
+      ctx.fillStyle = '#00a8e8';
+      ctx.font = '400 78px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('LAB', cx, cy + 56);
+      return c;
+    }
+
+    function generatePBRMapsFromSource(source) {
+      const albedoCanvas = document.createElement('canvas');
+      albedoCanvas.width = TEXTURE_SIZE;
+      albedoCanvas.height = TEXTURE_SIZE;
+      const aCtx = albedoCanvas.getContext('2d', { willReadFrequently: true });
+
+      aCtx.fillStyle = '#021b33';
+      aCtx.fillRect(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
+
+      aCtx.save();
+      aCtx.beginPath();
+      aCtx.arc(TEXTURE_SIZE / 2, TEXTURE_SIZE / 2, TEXTURE_SIZE * 0.495, 0, Math.PI * 2);
+      aCtx.clip();
+
+      const sw = source.width || source.naturalWidth;
+      const sh = source.height || source.naturalHeight;
+      const scale = Math.max(TEXTURE_SIZE / sw, TEXTURE_SIZE / sh);
+      const dw = sw * scale;
+      const dh = sh * scale;
+      aCtx.drawImage(source, (TEXTURE_SIZE - dw) / 2, (TEXTURE_SIZE - dh) / 2, dw, dh);
+      aCtx.restore();
+
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      try {
+        const pixels = aCtx.getImageData(0, 0, TEXTURE_SIZE, TEXTURE_SIZE).data;
+
+        const bumpRawCanvas = document.createElement('canvas');
+        bumpRawCanvas.width = TEXTURE_SIZE;
+        bumpRawCanvas.height = TEXTURE_SIZE;
+        const brCtx = bumpRawCanvas.getContext('2d');
+        const bumpImg = brCtx.createImageData(TEXTURE_SIZE, TEXTURE_SIZE);
+
+        const roughCanvas = document.createElement('canvas');
+        roughCanvas.width = TEXTURE_SIZE;
+        roughCanvas.height = TEXTURE_SIZE;
+        const rCtx = roughCanvas.getContext('2d');
+        const roughImg = rCtx.createImageData(TEXTURE_SIZE, TEXTURE_SIZE);
+
+        const emissiveRawCanvas = document.createElement('canvas');
+        emissiveRawCanvas.width = TEXTURE_SIZE;
+        emissiveRawCanvas.height = TEXTURE_SIZE;
+        const erCtx = emissiveRawCanvas.getContext('2d');
+        const emissiveImg = erCtx.createImageData(TEXTURE_SIZE, TEXTURE_SIZE);
+
+        for (let i = 0; i < pixels.length; i += 4) {
+          const r = pixels[i];
+          const g = pixels[i + 1];
+          const b = pixels[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          const normalizedBump = Math.min(255, Math.max(0, (lum - 32) * 1.45));
+          bumpImg.data[i] = bumpImg.data[i + 1] = bumpImg.data[i + 2] = normalizedBump;
+          bumpImg.data[i + 3] = 255;
+
+          const roughVal = Math.round(180 - (normalizedBump / 255) * 135);
+          roughImg.data[i] = roughImg.data[i + 1] = roughImg.data[i + 2] = roughVal;
+          roughImg.data[i + 3] = 255;
+
+          const isCyan = b > 125 && g > 95 && r < 110 && (b - r) > 55;
+          if (isCyan) {
+            emissiveImg.data[i] = Math.min(255, r * 0.4);
+            emissiveImg.data[i + 1] = Math.min(255, g * 1.15);
+            emissiveImg.data[i + 2] = Math.min(255, b * 1.25);
+            emissiveImg.data[i + 3] = 255;
+          } else {
+            emissiveImg.data[i] = emissiveImg.data[i + 1] = emissiveImg.data[i + 2] = 0;
+            emissiveImg.data[i + 3] = 255;
+          }
+        }
+
+        brCtx.putImageData(bumpImg, 0, 0);
+        rCtx.putImageData(roughImg, 0, 0);
+        erCtx.putImageData(emissiveImg, 0, 0);
+
+        const bumpCanvas = document.createElement('canvas');
+        bumpCanvas.width = TEXTURE_SIZE;
+        bumpCanvas.height = TEXTURE_SIZE;
+        const bCtx = bumpCanvas.getContext('2d');
+        bCtx.filter = 'blur(2.2px)';
+        bCtx.drawImage(bumpRawCanvas, 0, 0);
+
+        const emissiveCanvas = document.createElement('canvas');
+        emissiveCanvas.width = TEXTURE_SIZE;
+        emissiveCanvas.height = TEXTURE_SIZE;
+        const eCtx = emissiveCanvas.getContext('2d');
+        eCtx.fillStyle = '#000000';
+        eCtx.fillRect(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
+        eCtx.filter = 'blur(4px)';
+        eCtx.drawImage(emissiveRawCanvas, 0, 0);
+        eCtx.filter = 'none';
+        eCtx.drawImage(emissiveRawCanvas, 0, 0);
+
+        const map = new THREE.CanvasTexture(albedoCanvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = maxAniso;
+
+        const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+        bumpMap.anisotropy = maxAniso;
+
+        const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+        roughnessMap.anisotropy = maxAniso;
+
+        const emissiveMap = new THREE.CanvasTexture(emissiveCanvas);
+        emissiveMap.colorSpace = THREE.SRGBColorSpace;
+        emissiveMap.anisotropy = maxAniso;
+
+        return { map, bumpMap, roughnessMap, emissiveMap };
+      } catch (err) {
+        const map = new THREE.CanvasTexture(albedoCanvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = maxAniso;
+        return { map, bumpMap: null, roughnessMap: null, emissiveMap: null };
+      }
+    }
+
+    const medallionGroup = new THREE.Group();
+    scene.add(medallionGroup);
+
+    const rimMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      metalness: 0.92,
+      roughness: 0.24,
+      emissive: new THREE.Color(0x020617),
+      emissiveIntensity: 0.1,
+      envMapIntensity: 1.35
+    });
+
+    const rimPoints = [
+      new THREE.Vector2(COIN_RADIUS - 0.035, -BASE_HALF_THICKNESS),
+      new THREE.Vector2(COIN_RADIUS + 0.018, -BASE_HALF_THICKNESS),
+      new THREE.Vector2(COIN_RADIUS + 0.078, -BASE_HALF_THICKNESS * 0.62),
+      new THREE.Vector2(COIN_RADIUS + 0.088, 0),
+      new THREE.Vector2(COIN_RADIUS + 0.078, BASE_HALF_THICKNESS * 0.62),
+      new THREE.Vector2(COIN_RADIUS + 0.018, BASE_HALF_THICKNESS),
+      new THREE.Vector2(COIN_RADIUS - 0.035, BASE_HALF_THICKNESS)
+    ];
+    const rimGeo = new THREE.LatheGeometry(rimPoints, 96);
+    rimGeo.rotateX(Math.PI / 2);
+    medallionGroup.add(new THREE.Mesh(rimGeo, rimMaterial));
+
+    const coreGeo = new THREE.CylinderGeometry(
+      COIN_RADIUS - 0.01,
+      COIN_RADIUS - 0.01,
+      BASE_HALF_THICKNESS * 1.96,
+      64
+    );
+    coreGeo.rotateX(Math.PI / 2);
+    medallionGroup.add(new THREE.Mesh(coreGeo, rimMaterial));
+
+    const bezelGeo = new THREE.TorusGeometry(COIN_RADIUS + 0.005, 0.029, 24, 96);
+    const frontBezel = new THREE.Mesh(bezelGeo, rimMaterial);
+    frontBezel.position.z = BASE_HALF_THICKNESS;
+    medallionGroup.add(frontBezel);
+
+    const backBezel = new THREE.Mesh(bezelGeo, rimMaterial);
+    backBezel.position.z = -BASE_HALF_THICKNESS;
+    medallionGroup.add(backBezel);
+
+    const faceMaterial = new THREE.MeshStandardMaterial({
+      metalness: 0.42,
+      roughness: 0.9,
+      bumpScale: 0.085,
+      emissive: new THREE.Color(0x00d4ff),
+      emissiveIntensity: 1.7,
+      envMapIntensity: 1.2
+    });
+
+    const faceGeo = new THREE.CircleGeometry(COIN_RADIUS, 96);
+    const frontFace = new THREE.Mesh(faceGeo, faceMaterial);
+    frontFace.position.z = BASE_HALF_THICKNESS + 0.002;
+    medallionGroup.add(frontFace);
+
+    const backFace = new THREE.Mesh(faceGeo, faceMaterial);
+    backFace.rotation.y = Math.PI;
+    backFace.position.z = -(BASE_HALF_THICKNESS + 0.002);
+    medallionGroup.add(backFace);
+
+    function applyLogoToMedallion(source) {
+      const maps = generatePBRMapsFromSource(source);
+      faceMaterial.map = maps.map;
+      faceMaterial.bumpMap = maps.bumpMap;
+      faceMaterial.roughnessMap = maps.roughnessMap;
+      faceMaterial.emissiveMap = maps.emissiveMap;
+      if (!maps.roughnessMap) faceMaterial.roughness = 0.35;
+      faceMaterial.needsUpdate = true;
+    }
+
+    const logoImg = new Image();
+    logoImg.crossOrigin = 'anonymous';
+    logoImg.onload = () => applyLogoToMedallion(logoImg);
+    logoImg.onerror = () => applyLogoToMedallion(createFallbackLogoCanvas());
+    logoImg.src = 'logo.png';
+
+    function createParticleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(125, 211, 252, 1)');
+      grad.addColorStop(0.35, 'rgba(0, 168, 232, 0.55)');
+      grad.addColorStop(1, 'rgba(0, 168, 232, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const PARTICLE_COUNT = 85;
+    const particleGeo = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+    const particleSpeeds = new Float32Array(PARTICLE_COUNT);
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particlePositions[i * 3] = (Math.random() - 0.5) * 14;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
+      particleSpeeds[i] = 0.002 + Math.random() * 0.004;
+    }
+
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particles3D = new THREE.Points(
+      particleGeo,
+      new THREE.PointsMaterial({
+        size: 0.15,
+        map: createParticleTexture(),
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(particles3D);
+
+    const heroObserver = new IntersectionObserver(
+      (entries) => { state.heroVisible = entries[0].isIntersecting; },
+      { threshold: 0.01 }
+    );
+    heroObserver.observe(track0);
+
+    window.addEventListener('pointermove', (e) => {
+      state.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      state.mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    window.addEventListener('resize', () => {
+      const w = heroContainer.clientWidth;
+      const h = Math.max(1, heroContainer.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      updateCameraDistance();
+      renderer.setSize(w, h);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animateHero3D() {
+      requestAnimationFrame(animateHero3D);
+      if (!state.heroVisible) return;
+
+      const elapsed = clock.getElapsedTime();
+      const p = window.__heroPortalProgress || 0;
+      const diveEase = p * p * (3 - 2 * p);
+
+      medallionGroup.position.y = Math.sin(elapsed * 1.25) * 0.1;
+      medallionGroup.rotation.y += 0.0055 + diveEase * 0.035;
+      camera.position.z = state.baseCameraZ - diveEase * 2.4;
+
+      const targetTiltX = -state.mouseY * 0.15 + diveEase * 0.25;
+      const targetTiltZ = -state.mouseX * 0.06;
+      medallionGroup.rotation.x += (targetTiltX - medallionGroup.rotation.x) * 0.045;
+      medallionGroup.rotation.z += (targetTiltZ - medallionGroup.rotation.z) * 0.045;
+
+      cursorLight.position.x += (state.mouseX * 3.5 - cursorLight.position.x) * 0.08;
+      cursorLight.position.y += (state.mouseY * 2.5 - cursorLight.position.y) * 0.08;
+
+      const posArr = particleGeo.attributes.position.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        posArr[i * 3 + 1] += particleSpeeds[i];
+        posArr[i * 3 + 2] += diveEase * 0.04;
+        if (posArr[i * 3 + 1] > 5.2) posArr[i * 3 + 1] = -5.2;
+        if (posArr[i * 3 + 2] > 4.5) posArr[i * 3 + 2] = -5.5;
+      }
+      particleGeo.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+
+    animateHero3D();
+  </script>
+
+  <!-- =======================================================================
+       NON-LINEAR SCROLLYTELLING ENGINE:
+       - LOGARITHMIC 1PX APPROACH FOR OCTÁVIO (FAST START -> SLOW CLOSE-UP)
+       - HORIZONTAL TIMELINE RAIL, WHITE HOLE PORTAL, HOLOGRAPHIC PASS
+  ======================================================================= -->
+  <script>
+    const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (edge0, edge1, x) => {
+      const t = clamp((x - edge0) / (edge1 - edge0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOutQuart = (t) => {
+      t = clamp(t);
+      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+    };
+
+    // True logarithmic approach curve: very fast at the start, progressively slower as closer
+    // f(t) = ln(1 + k*t) / ln(1 + k)
+    const logApproach = (t, k = 55) => {
+      const x = clamp(t, 0, 1);
+      return Math.log(1 + k * x) / Math.log(1 + k);
+    };
+
+    const tracks = [
+      document.getElementById('track-0'),
+      document.getElementById('track-1'),
+      document.getElementById('track-2'),
+      document.getElementById('track-3'),
+      document.getElementById('track-4'),
+      document.getElementById('track-5')
+    ];
+
+    const dots = document.querySelectorAll('.dot');
+    const scrollProgressBar = document.getElementById('scrollProgress');
+    const hudStageLabel = document.getElementById('hudStageLabel');
+    const hudTelemetry = document.getElementById('hudTelemetry');
+
+    // Stage 0 refs
+    const hero3dBg = document.getElementById('hero-3d-bg');
+    const heroContent = document.getElementById('heroContent');
+
+    // Stage 1 refs
+    const locationCard = document.getElementById('locationCard');
+    const observerSpotlight = document.getElementById('observerSpotlight');
+
+    // Stage 2 refs (Octávio Logarithmic 1px Approach)
+    const octavioStudioBg = document.getElementById('octavioStudioBg');
+    const octavioGroundPlane = document.getElementById('octavioGroundPlane');
+    const octavioFloor = document.getElementById('octavioFloor');
+    const octavioDepthType = document.getElementById('octavioDepthType');
+    const octavioRig = document.getElementById('octavioRig');
+    const octavioDossier = document.getElementById('octavioDossier');
+    const octavioDistReadout = document.getElementById('octavioDistReadout');
+
+    // Stage 3 refs (Horizontal Rail)
+    const horizontalTrack = document.getElementById('horizontalTrack');
+    const timelineRailFill = document.getElementById('timelineRailFill');
+    const timelineReadout = document.getElementById('timelineReadout');
+    const hCards = document.querySelectorAll('.h-card');
+
+    // Stage 4 refs (White Hole)
+    const whiteHolePortal = document.getElementById('whiteHolePortal');
+    const whiteHolePretext = document.getElementById('whiteHolePretext');
+    const whiteHoleCard = document.getElementById('whiteHoleCard');
+
+    // Stage 5 refs (Holographic Pass)
+    const holoPass = document.getElementById('holoPass');
+    const holoSheen = document.getElementById('holoSheen');
+
+    const STAGE_LABELS = [
+      "00 · PORTAL · FRANCO'S LAB",
+      "01 · OBSERVADOR · LOCALIZAÇÃO",
+      "02 · APROXIMAÇÃO · PALESTRA MAGNA",
+      "03 · EIXO LATERAL · CRONOGRAMA",
+      "04 · WHITE HOLE · TRAJE & REGRAS",
+      "05 · PASSE OFICIAL · 2026"
+    ];
+
+    let smoothY = window.scrollY;
+    let scrollVelocity = 0;
+
+    function getTrackProgress(trackEl, y) {
+      const top = trackEl.offsetTop;
+      const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      return clamp((y - top) / scrollable, 0, 1);
+    }
+
+    function updateNonLinearStages() {
+      const targetY = window.scrollY;
+      const prevY = smoothY;
+      smoothY += (targetY - smoothY) * 0.12;
+      if (Math.abs(targetY - smoothY) < 0.15) smoothY = targetY;
+      scrollVelocity = clamp((smoothY - prevY) * 0.35, -18, 18);
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const totalPct = clamp(smoothY / maxScroll, 0, 1);
+      scrollProgressBar.style.width = `${(totalPct * 100).toFixed(2)}%`;
+
+      let activeIdx = 0;
+      const midY = smoothY + window.innerHeight * 0.45;
+      tracks.forEach((tr, idx) => {
+        if (midY >= tr.offsetTop) activeIdx = idx;
+      });
+
+      hudStageLabel.textContent = STAGE_LABELS[activeIdx];
+      dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+
+      // -------------------------------------------------------------------
+      // STAGE 0: Z-AXIS PORTAL DIVE-THROUGH
+      // -------------------------------------------------------------------
+      const p0 = getTrackProgress(tracks[0], smoothY);
+      window.__heroPortalProgress = p0;
+
+      const heroFade = 1 - smoothstep(0.15, 0.85, p0);
+      const heroScale = 1 + easeInOutQuart(p0) * 0.48;
+      const heroBlur = p0 * 10;
+      heroContent.style.opacity = heroFade.toFixed(3);
+      heroContent.style.transform = `scale(${heroScale.toFixed(4)}) translateY(${(-p0 * 30).toFixed(1)}px)`;
+      heroContent.style.filter = heroBlur > 0.2 ? `blur(${heroBlur.toFixed(1)}px)` : 'none';
+
+      hero3dBg.style.opacity = (0.85 * (1 - smoothstep(0.55, 1.0, p0))).toFixed(3);
+      hero3dBg.style.filter = `blur(${(6 + p0 * 14).toFixed(1)}px) saturate(1.18)`;
+
+      // -------------------------------------------------------------------
+      // STAGE 1: 3D PERSPECTIVE UNFOLD + ROTATE-AWAY EXIT
+      // -------------------------------------------------------------------
+      const p1 = getTrackProgress(tracks[1], smoothY);
+      const enter1 = smoothstep(0.0, 0.32, p1);
+      const exit1 = smoothstep(0.68, 1.0, p1);
+
+      const scale1 = lerp(0.84, 1.0, enter1) * lerp(1.0, 0.88, exit1);
+      const rotX1 = lerp(16, 0, enter1) + lerp(0, -12, exit1);
+      const rotY1 = lerp(-8, 0, enter1) + lerp(0, 14, exit1);
+      const op1 = enter1 * (1 - exit1);
+
+      locationCard.style.opacity = clamp(op1, 0, 1).toFixed(3);
+      locationCard.style.transform = `perspective(1100px) rotateX(${rotX1.toFixed(2)}deg) rotateY(${rotY1.toFixed(2)}deg) scale(${scale1.toFixed(4)})`;
+
+      // -------------------------------------------------------------------
+      // STAGE 2: PROF. OCTÁVIO — LOGARITHMIC APPROACH FROM 1PX ON FLOOR PLANE
+      // -------------------------------------------------------------------
+      const p2 = getTrackProgress(tracks[2], smoothY);
+      const exit2 = smoothstep(0.88, 1.0, p2);
+
+      // Studio lights & ground plane brighten rapidly so the 1px approach has immediate contrast
+      const studioReveal = smoothstep(0.0, 0.14, p2) * (1 - exit2);
+      const approachT = clamp(p2 / 0.88, 0, 1);
+
+      // Logarithmic curve (k = 55): huge speed at start, silky slow precision up close
+      const logT = logApproach(approachT, 55);
+
+      const isMobile = window.innerWidth <= 900;
+
+      octavioStudioBg.style.opacity = studioReveal.toFixed(3);
+      octavioStudioBg.style.transform = `scale(${lerp(1.0, 1.12, logT).toFixed(4)})`;
+
+      // Horizon line of the studio ground plane lowers progressively as camera approaches
+      const horizonDropVh = lerp(0, isMobile ? 10 : 12, logT);
+      octavioGroundPlane.style.opacity = studioReveal.toFixed(3);
+      octavioGroundPlane.style.transform = `translate3d(0, ${horizonDropVh.toFixed(2)}vh, 0)`;
+
+      // Floor grid rushes forward with matching logarithmic velocity
+      octavioFloor.style.opacity = (studioReveal * 0.82).toFixed(3);
+      octavioFloor.style.transform = `rotateX(78deg) translateY(${lerp(-12, 130, logT).toFixed(1)}px) scale(${lerp(1.0, 1.32, logT).toFixed(4)})`;
+
+      // Depth typography softly recedes into shallow depth-of-field bokeh
+      octavioDepthType.style.opacity = (studioReveal * lerp(0.9, 0.42, logT)).toFixed(3);
+      octavioDepthType.style.transform = `scale(${lerp(0.88, 1.14, logT).toFixed(4)})`;
+      octavioDepthType.style.filter = `blur(${lerp(0.4, 5.2, logT).toFixed(1)}px)`;
+
+      // Compute exact scale corresponding to 1px height on the current viewport
+      const rigBaseHeight = Math.max(1, octavioRig.offsetHeight || window.innerHeight * 0.68);
+      const onePxScale = 1 / rigBaseHeight;
+      const maxSubjectScale = isMobile ? 1.04 : 1.12;
+
+      const currentScale = lerp(onePxScale, maxSubjectScale, logT);
+      // Visible right away from the 1px speck; pure radial Z-axis expansion (no vertical shift)
+      const rigOpacity = smoothstep(0.0, 0.025, p2) * (1 - exit2);
+
+      octavioRig.style.opacity = rigOpacity.toFixed(3);
+      octavioRig.style.transform = `translate3d(0, 0, 0) scale(${currentScale.toFixed(5)})`;
+
+      // Dossier slides in smoothly once the initial fast surge brings him into focus
+      const dossierIn = easeOutCubic(smoothstep(0.14, 0.44, p2));
+      const dossierOpacity = dossierIn * (1 - exit2);
+      octavioDossier.style.opacity = dossierOpacity.toFixed(3);
+      octavioDossier.style.transform = `translate3d(${lerp(46, 0, dossierIn).toFixed(1)}px, ${lerp(16, 0, dossierIn).toFixed(1)}px, 0) scale(${lerp(0.95, 1.0, dossierIn).toFixed(4)})`;
+
+      // Logarithmic distance telemetry (48.0m -> 1.2m)
+      const distMeters = lerp(48.0, 1.2, logT);
+      octavioDistReadout.textContent = `DIST: ${distMeters.toFixed(1)}m · LOG-APPROACH`;
+
+      // -------------------------------------------------------------------
+      // STAGE 3: HORIZONTAL NON-LINEAR TIMELINE RAIL
+      // -------------------------------------------------------------------
+      const p3 = getTrackProgress(tracks[3], smoothY);
+      const maxLateralShift = Math.max(0, horizontalTrack.scrollWidth - window.innerWidth + window.innerWidth * 0.12);
+      const xOffset = -p3 * maxLateralShift;
+      const skewX = clamp(-scrollVelocity * 0.32, -5.5, 5.5);
+
+      horizontalTrack.style.transform = `translate3d(${xOffset.toFixed(1)}px, 0, 0) skewX(${skewX.toFixed(2)}deg)`;
+      timelineRailFill.style.width = `${(p3 * 100).toFixed(2)}%`;
+
+      const activeCardIdx = Math.min(hCards.length - 1, Math.floor(p3 * hCards.length));
+      hCards.forEach((c, idx) => c.classList.toggle('focused', idx === activeCardIdx));
+      timelineReadout.textContent = `DESLIZE LATERAL · 0${activeCardIdx + 1} / 0${hCards.length}`;
+
+      // -------------------------------------------------------------------
+      // STAGE 4: "WHITE HOLE" CIRCULAR PORTAL INVERSION
+      // -------------------------------------------------------------------
+      const p4 = getTrackProgress(tracks[4], smoothY);
+      const portalRadius = easeInOutQuart(smoothstep(0.06, 0.62, p4)) * 150;
+      whiteHolePortal.style.clipPath = `circle(${portalRadius.toFixed(2)}% at 50% 50%)`;
+      whiteHolePortal.style.webkitClipPath = `circle(${portalRadius.toFixed(2)}% at 50% 50%)`;
+
+      const preFade = 1 - smoothstep(0.05, 0.34, p4);
+      whiteHolePretext.style.opacity = preFade.toFixed(3);
+      whiteHolePretext.style.transform = `scale(${lerp(1.0, 0.85, 1 - preFade).toFixed(4)})`;
+
+      const cardReveal4 = easeOutCubic(smoothstep(0.28, 0.65, p4));
+      whiteHoleCard.style.opacity = cardReveal4.toFixed(3);
+      whiteHoleCard.style.transform = `scale(${lerp(0.88, 1.0, cardReveal4).toFixed(4)}) translateY(${lerp(24, 0, cardReveal4).toFixed(1)}px)`;
+
+      const inWhiteHole = activeIdx === 4 && portalRadius > 55;
+      document.body.classList.toggle('hud-light', inWhiteHole);
+
+      // Update bottom-right dynamic telemetry
+      if (activeIdx === 2) {
+        hudTelemetry.textContent = `DIST: ${distMeters.toFixed(1)}m · LOG(1+55t)`;
+      } else if (activeIdx === 3) {
+        hudTelemetry.textContent = `EIXO-X: ${Math.round(p3 * 100)}% · TIMELINE`;
+      } else if (activeIdx === 4) {
+        hudTelemetry.textContent = `PORTAL: ${Math.round(clamp(portalRadius / 150, 0, 1) * 100)}% · WHITE HOLE`;
+      } else {
+        hudTelemetry.textContent = `Z-DEPTH: ${(totalPct * 100).toFixed(1)}% · 16.12.2026`;
+      }
+
+      requestAnimationFrame(updateNonLinearStages);
+    }
+
+    requestAnimationFrame(updateNonLinearStages);
+
+    function jumpToTrack(index) {
+      const tr = tracks[index];
+      if (!tr) return;
+      const offsetRatio = index === 0 ? 0 : (index === 2 ? 0.64 : (index === 4 ? 0.65 : 0.38));
+      const scrollable = Math.max(0, tr.offsetHeight - window.innerHeight);
+      window.scrollTo({
+        top: tr.offsetTop + scrollable * offsetRatio,
+        behavior: 'smooth'
+      });
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => jumpToTrack(parseInt(dot.dataset.track, 10)));
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const mxPct = (e.clientX / window.innerWidth) * 100;
+      const myPct = (e.clientY / window.innerHeight) * 100;
+      observerSpotlight.style.setProperty('--mx', `${mxPct.toFixed(1)}%`);
+      observerSpotlight.style.setProperty('--my', `${myPct.toFixed(1)}%`);
+    });
+
+    holoPass.addEventListener('pointermove', (e) => {
+      const rect = holoPass.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotY = (x - 0.5) * 14;
+      const rotX = (0.5 - y) * 14;
+      holoPass.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      holoSheen.style.setProperty('--px', `${(x * 100).toFixed(1)}%`);
+      holoSheen.style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
+    });
+
+    holoPass.addEventListener('pointerleave', () => {
+      holoPass.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+
+    // Ambient 2D Particles
+    const canvas2D = document.getElementById('particles-bg');
+    const ctx2D = canvas2D.getContext('2d');
+    let bgParticles = [];
+
+    function resize2D() {
+      canvas2D.width = window.innerWidth;
+      canvas2D.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize2D);
+    resize2D();
+
+    class BgParticle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas2D.width;
+        this.y = Math.random() * canvas2D.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.35;
+        this.speedY = (Math.random() - 0.5) * 0.35;
+        this.alpha = Math.random() * 0.45 + 0.12;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas2D.width || this.y < 0 || this.y > canvas2D.height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx2D.fillStyle = `rgba(0, 168, 232, ${this.alpha})`;
+        ctx2D.beginPath();
+        ctx2D.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx2D.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) bgParticles.push(new BgParticle());
+    function animate2D() {
+      ctx2D.clearRect(0, 0, canvas2D.width, canvas2D.height);
+      bgParticles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate2D);
+    }
+    animate2D();
+
+    // Live Countdown to Dec 16, 2026 17:00 (Campo Grande UTC-4)
+    const eventTarget = new Date('2026-12-16T17:00:00-04:00').getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, eventTarget - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Ambient Sound Synthesizer (Web Audio API)
+    let audioCtx = null;
+    let masterGain = null;
+    let soundOn = false;
+
+    const audioToggle = document.getElementById('audioToggle');
+    const audioIcon = document.getElementById('audioIcon');
+    const audioLabel = document.getElementById('audioLabel');
+
+    audioToggle.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+
+        [73.42, 110.0, 185.0].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          filter.type = 'lowpass';
+          filter.frequency.value = 340;
+          osc.connect(filter);
+          filter.connect(masterGain);
+          osc.start();
+        });
+      }
+
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      soundOn = !soundOn;
+
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.exponentialRampToValueAtTime(soundOn ? 0.045 : 0.0001, now + 0.6);
+
+      audioIcon.className = soundOn ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      audioLabel.textContent = soundOn ? 'SOM: ON' : 'SOM: OFF';
+    });
+  </script>
+</body>
+</html>
