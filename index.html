@@ -620,7 +620,7 @@
 
     /* Main Stage Grid for Octávio + Floating Dossier */
     .octavio-stage-inner {
-      position: relative;
+      position: static;
       z-index: 4;
       width: 100%;
       max-width: 1240px;
@@ -632,49 +632,44 @@
       gap: 24px;
     }
 
-    /* Subject Container optically centered for true radial Z-axis approach */
+    /* Subject Container anchored to bottom-left so mirrored portrait slides cleanly from left edge */
     .octavio-subject-wrap {
-      position: relative;
+      position: static;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 82vh;
+      justify-content: flex-start;
+      align-items: flex-end;
+      height: 100%;
       padding-bottom: 0;
       pointer-events: none;
     }
 
     /*
-      Unified camera-approach rig:
-      - Scales logarithmically from 1px (onePxScale) to full size
-      - transform-origin at 50% 44% (chest/eye vanishing point) expands the head upward
-        and the chair/legs downward simultaneously for true Z-axis approach physics.
+      Horizontal slide-in rig:
+      - Slides smoothly from off-screen left driven by scroll (no rotation, no zoom scale)
     */
     .octavio-rig {
-      position: relative;
-      height: 68vh;
-      aspect-ratio: 3 / 4;
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      z-index: 4;
+      height: min(88vh, 840px);
+      max-width: 48vw;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      transform-origin: 50% 44%;
+      align-items: flex-end;
+      justify-content: flex-start;
       will-change: transform, opacity;
+      pointer-events: none;
     }
 
-    /*
-      Physical leveling of octavio.png in CSS (image itself untouched):
-      The original photograph had a -33.25deg Dutch camera tilt.
-      Rotating +33.5deg clockwise aligns both the planted shoe and the chair's
-      front leg horizontally on the exact same ground plane (zero floating illusion).
-    */
     .octavio-cutout {
       position: relative;
       z-index: 2;
       height: 100%;
       width: auto;
-      max-width: none;
+      max-width: 100%;
       object-fit: contain;
-      transform: rotate(33.5deg) translate(2%, 4%);
-      transform-origin: 50% 50%;
+      object-position: left bottom;
+      display: block;
     }
 
     /* Floating Lecture Dossier Card */
@@ -742,11 +737,18 @@
         gap: 14px;
       }
       .octavio-subject-wrap {
-        height: 38vh;
+        height: 40vh;
         padding-bottom: 0;
+        align-items: flex-end;
+        justify-content: flex-start;
+        margin-left: -18px;
       }
       .octavio-rig {
-        height: 35vh;
+        position: relative;
+        left: auto;
+        bottom: auto;
+        height: 39vh;
+        max-width: 82vw;
       }
       .octavio-ground-plane {
         bottom: -14vh;
@@ -1042,9 +1044,6 @@
       <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
       <span id="audioLabel">SOM: OFF</span>
     </div>
-    <div class="hud-element hud-bottom-right">
-      <span id="hudTelemetry">Z-DEPTH: 0.0% · 16.12.2026</span>
-    </div>
   </div>
 
   <!-- Navigation Dots -->
@@ -1070,7 +1069,7 @@
           <i class="fa-solid fa-flask"></i> Encerramento das Atividades
         </span>
         <h1 class="hero-title">Franco's Group<br>2026</h1>
-        <p class="hero-meta">Quarta-feira, 16 de Dezembro · 17h às 23h · Campo Grande, MS</p>
+        <p class="hero-meta">Quarta-feira, 16 de Dezembro · 17h00 às 23h00 · Campo Grande, MS</p>
 
         <div class="countdown-grid">
           <div class="countdown-box">
@@ -1122,7 +1121,7 @@
 
           <div class="venue-info" style="border-color: var(--accent-gold);">
             <div class="venue-name">Quarta-feira · 16 de Dezembro de 2026</div>
-            <div class="venue-address">Das 17h00 às 23h00 · Check-in e entrega dos brindes das 17h às 18h</div>
+            <div class="venue-address">Das 17h00 às 23h00 · Check-in e entrega dos brindes das 17h00 às 18h00</div>
           </div>
 
           <div class="action-buttons">
@@ -1152,7 +1151,7 @@
       </div>
 
       <div class="octavio-stage-inner">
-        <!-- Subject Rig: scales logarithmically from 1px radially along Z-axis -->
+        <!-- Subject Rig: slides in from the left with scroll -->
         <div class="octavio-subject-wrap">
           <div class="octavio-rig" id="octavioRig">
             <img src="octavio.png" alt="Prof. Octávio Luiz Franco" class="octavio-cutout" id="octavioImg" />
@@ -1163,7 +1162,7 @@
         <div class="octavio-dossier" id="octavioDossier">
           <div class="camera-telemetry">
             <span>02 · PALESTRA MAGNA</span>
-            <span id="octavioDistReadout">DIST: 48.0m · LOG-APPROACH</span>
+            <span>MOMENTO SOLENE</span>
           </div>
           <div class="lecture-time"><i class="fa-regular fa-clock"></i> 18h15 — 18h55 · Duração: 40 min</div>
           <h3 class="lecture-topic">Apresentação das Novas Regras para o Grupo</h3>
@@ -1221,7 +1220,7 @@
             <div>
               <div class="h-step-num">ETAPA 03 / 05</div>
               <div class="h-time">19h00 – 19h30</div>
-              <h3 class="h-title">Premiação dos ICs</h3>
+              <h3 class="h-title">Premiação de Iniciação Científica (ICs)</h3>
               <p class="h-desc">Homenagem e reconhecimento aos destaques de Iniciação Científica do ano de 2026.</p>
             </div>
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">30 MIN · DESTAQUES</div>
@@ -1240,9 +1239,9 @@
           <article class="h-card">
             <div>
               <div class="h-step-num">ETAPA 05 / 05</div>
-              <div class="h-time">Após 19h40</div>
+              <div class="h-time">19h45 – 23h00</div>
               <h3 class="h-title">Fotos &amp; Confraternização</h3>
-              <p class="h-desc">Sessão de fotos oficiais do Franco's Group 2026 seguida de jantar e festa no salão até as 23h.</p>
+              <p class="h-desc">Sessão de fotos oficiais do Franco's Group 2026 seguida de jantar e festa no salão até as 23h00.</p>
             </div>
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-cyan);">CELEBRAÇÃO · 2026</div>
           </article>
@@ -1278,11 +1277,11 @@
           <div class="rules-grid">
             <div class="rule-box">
               <div class="rule-title">Pontualidade para os Brindes</div>
-              <div class="rule-text">O check-in e a entrega dos brindes acontecem das 17h às 18h. Chegue no horário para garantir o seu.</div>
+              <div class="rule-text">O check-in e a entrega dos brindes acontecem das 17h00 às 18h00. Chegue no horário para garantir o seu.</div>
             </div>
             <div class="rule-box">
               <div class="rule-title">Presença Obrigatória</div>
-              <div class="rule-text">A presença de todos os alunos é obrigatória. Caso não possa comparecer, envie justificativa para ocfranco@gmail.com.</div>
+              <div class="rule-text">A presença de todos os membros ativos é obrigatória. Caso não possa comparecer, envie justificativa com antecedência para ocfranco@gmail.com.</div>
             </div>
             <div class="rule-box">
               <div class="rule-title">Foco na Palestra</div>
@@ -1290,7 +1289,7 @@
             </div>
             <div class="rule-box">
               <div class="rule-title">Convite Exclusivo</div>
-              <div class="rule-text">Evento exclusivo para os membros do grupo. Não é permitido levar terceiros ou acompanhantes.</div>
+              <div class="rule-text">Evento exclusivo para os membros ativos do Franco's Group. Não é permitido levar terceiros ou acompanhantes.</div>
             </div>
           </div>
         </div>
@@ -1309,7 +1308,7 @@
         <span class="tag">05 · PASSE OFICIAL 2026</span>
         <h2 class="section-title" style="margin-bottom: 10px;">Contamos com Você</h2>
         <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 28px;">
-          Franco's Group · Quarta-feira, 16 de Dezembro · 17h às 23h<br>
+          Franco's Group · Quarta-feira, 16 de Dezembro · 17h00 às 23h00<br>
           Buffet Open Fest Versality · Campo Grande, MS
         </p>
 
@@ -1763,7 +1762,6 @@
     const dots = document.querySelectorAll('.dot');
     const scrollProgressBar = document.getElementById('scrollProgress');
     const hudStageLabel = document.getElementById('hudStageLabel');
-    const hudTelemetry = document.getElementById('hudTelemetry');
 
     // Stage 0 refs
     const hero3dBg = document.getElementById('hero-3d-bg');
@@ -1780,7 +1778,6 @@
     const octavioDepthType = document.getElementById('octavioDepthType');
     const octavioRig = document.getElementById('octavioRig');
     const octavioDossier = document.getElementById('octavioDossier');
-    const octavioDistReadout = document.getElementById('octavioDistReadout');
 
     // Stage 3 refs (Horizontal Rail)
     const horizontalTrack = document.getElementById('horizontalTrack');
@@ -1898,27 +1895,20 @@
       octavioDepthType.style.transform = `scale(${lerp(0.88, 1.14, logT).toFixed(4)})`;
       octavioDepthType.style.filter = `blur(${lerp(0.4, 5.2, logT).toFixed(1)}px)`;
 
-      // Compute exact scale corresponding to 1px height on the current viewport
-      const rigBaseHeight = Math.max(1, octavioRig.offsetHeight || window.innerHeight * 0.68);
-      const onePxScale = 1 / rigBaseHeight;
-      const maxSubjectScale = isMobile ? 1.04 : 1.12;
-
-      const currentScale = lerp(onePxScale, maxSubjectScale, logT);
-      // Visible right away from the 1px speck; pure radial Z-axis expansion (no vertical shift)
-      const rigOpacity = smoothstep(0.0, 0.025, p2) * (1 - exit2);
+      // Subject slides in smoothly from the left edge with scroll (no zoom/scale, no rotation)
+      const slideIn = easeOutCubic(smoothstep(0.02, 0.52, p2));
+      const slideOut = easeInOutQuart(exit2);
+      const slideX = lerp(-105, 0, slideIn) + lerp(0, -18, slideOut);
+      const rigOpacity = smoothstep(0.0, 0.12, p2) * (1 - exit2);
 
       octavioRig.style.opacity = rigOpacity.toFixed(3);
-      octavioRig.style.transform = `translate3d(0, 0, 0) scale(${currentScale.toFixed(5)})`;
+      octavioRig.style.transform = `translate3d(${slideX.toFixed(2)}%, 0, 0)`;
 
-      // Dossier slides in smoothly once the initial fast surge brings him into focus
-      const dossierIn = easeOutCubic(smoothstep(0.14, 0.44, p2));
+      // Dossier slides in smoothly alongside
+      const dossierIn = easeOutCubic(smoothstep(0.14, 0.48, p2));
       const dossierOpacity = dossierIn * (1 - exit2);
       octavioDossier.style.opacity = dossierOpacity.toFixed(3);
       octavioDossier.style.transform = `translate3d(${lerp(46, 0, dossierIn).toFixed(1)}px, ${lerp(16, 0, dossierIn).toFixed(1)}px, 0) scale(${lerp(0.95, 1.0, dossierIn).toFixed(4)})`;
-
-      // Logarithmic distance telemetry (48.0m -> 1.2m)
-      const distMeters = lerp(48.0, 1.2, logT);
-      octavioDistReadout.textContent = `DIST: ${distMeters.toFixed(1)}m · LOG-APPROACH`;
 
       // -------------------------------------------------------------------
       // STAGE 3: HORIZONTAL NON-LINEAR TIMELINE RAIL
@@ -1953,17 +1943,6 @@
 
       const inWhiteHole = activeIdx === 4 && portalRadius > 55;
       document.body.classList.toggle('hud-light', inWhiteHole);
-
-      // Update bottom-right dynamic telemetry
-      if (activeIdx === 2) {
-        hudTelemetry.textContent = `DIST: ${distMeters.toFixed(1)}m · LOG(1+55t)`;
-      } else if (activeIdx === 3) {
-        hudTelemetry.textContent = `EIXO-X: ${Math.round(p3 * 100)}% · TIMELINE`;
-      } else if (activeIdx === 4) {
-        hudTelemetry.textContent = `PORTAL: ${Math.round(clamp(portalRadius / 150, 0, 1) * 100)}% · WHITE HOLE`;
-      } else {
-        hudTelemetry.textContent = `Z-DEPTH: ${(totalPct * 100).toFixed(1)}% · 16.12.2026`;
-      }
 
       requestAnimationFrame(updateNonLinearStages);
     }
